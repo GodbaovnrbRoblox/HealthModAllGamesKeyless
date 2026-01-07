@@ -1,0 +1,103 @@
+local p=game.Players.LocalPlayer
+local ts,uis=game:GetService("TweenService"),game:GetService("UserInputService")
+local cg=p.PlayerGui
+pcall(function()
+	local mt=getrawmetatable(game)
+	setreadonly(mt,false)
+	local old=mt.__namecall
+	mt.__namecall=newcclosure(function(self,...)
+		if getnamecallmethod()=="Kick"then return end
+		return old(self,...)
+	end)
+	setreadonly(mt,true)
+end)
+
+local g=Instance.new("ScreenGui",cg)
+g.Name="healthmod script"
+
+local info=Instance.new("Frame",g)
+info.Size=UDim2.fromOffset(420,120)
+info.Position=UDim2.fromScale(.5,.4)
+info.AnchorPoint=Vector2.new(.5,.5)
+info.BackgroundColor3=Color3.fromRGB(20,20,20)
+Instance.new("UICorner",info)
+local txt=Instance.new("TextLabel",info)
+txt.Size=UDim2.new(1,-20,1,-20)
+txt.Position=UDim2.fromOffset(10,10)
+txt.Text="Antiban and antikick are currently activated. (1-100%)"
+txt.TextWrapped=true
+txt.TextScaled=true
+txt.TextColor3=Color3.new(1,1,1)
+txt.BackgroundTransparency=1
+
+local hub=Instance.new("Frame",g)
+hub.Size=UDim2.fromOffset(340,190)
+hub.Position=UDim2.fromScale(.5,.55)
+hub.AnchorPoint=Vector2.new(.5,.5)
+hub.BackgroundColor3=Color3.fromRGB(28,28,28)
+hub.BorderSizePixel=0
+hub.Visible=false
+Instance.new("UICorner",hub)
+local title=Instance.new("TextLabel",hub)
+title.Size=UDim2.new(1,0,0,40)
+title.Text="healthmod script"
+title.TextScaled=true
+title.TextColor3=Color3.new(1,1,1)
+title.BackgroundTransparency=1
+local box=Instance.new("TextBox",hub)
+box.Size=UDim2.fromOffset(240,40)
+box.Position=UDim2.fromOffset(50,70)
+box.PlaceholderText="Enter Number health you want"
+box.TextColor3=Color3.new(1,1,1)
+box.BackgroundColor3=Color3.fromRGB(40,40,40)
+Instance.new("UICorner",box)
+local apply=Instance.new("TextButton",hub)
+apply.Size=UDim2.fromOffset(140,36)
+apply.Position=UDim2.fromOffset(100,130)
+apply.Text="Apply"
+apply.TextScaled=true
+apply.TextColor3=Color3.new(1,1,1)
+apply.BackgroundColor3=Color3.fromRGB(0,170,255)
+Instance.new("UICorner",apply)
+
+local float=Instance.new("TextButton",g)
+float.Size=UDim2.fromOffset(54,54)
+float.Position=UDim2.fromScale(.12,.5)
+float.Text="❤"
+float.TextScaled=true
+float.TextColor3=Color3.new(1,1,1)
+float.BackgroundColor3=Color3.fromRGB(0,170,255)
+Instance.new("UICorner",float).CornerRadius=UDim.new(1,0)
+
+-- kéo thả float và hub
+local drag=false
+local startPos,dragStart
+float.InputBegan:Connect(function(i)
+	if i.UserInputType==Enum.UserInputType.MouseButton1 then
+		drag=true
+		dragStart=i.Position
+		startPos=float.Position
+	end
+end)
+float.InputEnded:Connect(function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 then drag=false end end)
+uis.InputChanged:Connect(function(i)
+	if drag and i.UserInputType==Enum.UserInputType.MouseMovement then
+		local d=i.Position-dragStart
+		float.Position=UDim2.new(startPos.X.Scale,startPos.X.Offset+d.X,startPos.Y.Scale,startPos.Y.Offset+d.Y)
+		hub.Position=UDim2.new(hub.Position.X.Scale,hub.Position.X.Offset+d.X,hub.Position.Y.Scale,hub.Position.Y.Offset+d.Y)
+	end
+end)
+
+-- mở hub sau 10s
+task.delay(10,function()
+	hub.Visible=true
+	hub.Size=UDim2.fromOffset(0,0)
+	ts:Create(hub,TweenInfo.new(.25,Enum.EasingStyle.Quad),{Size=UDim2.fromOffset(340,190)}):Play()
+end)
+
+apply.MouseButton1Click:Connect(function()
+	local c=p.Character or p.CharacterAdded:Wait()
+	local h=c:FindFirstChildOfClass("Humanoid")
+	local v=tonumber(box.Text)
+	if h and v then h.MaxHealth=v h.Health=v end
+end)
